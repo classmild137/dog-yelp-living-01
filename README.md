@@ -1,10 +1,15 @@
-# dog-yelp-living-01
+# Your Dog's One-Line Yelp Review of Living With You
 
-[![make.fun · u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde](https://make.fun/badge/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde.svg)](https://make.fun/bounty/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde)
-[![rank](https://make.fun/badge/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde/classmild137/dog-yelp-living-01/rank.svg)](https://make.fun/bounty/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde)
-[![reward](https://make.fun/badge/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde/classmild137/dog-yelp-living-01/reward.svg)](https://make.fun/bounty/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde?utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde)
+[![make.fun](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde)
+[![entry](https://img.shields.io/badge/entry-main.py-green)](https://github.com/classmild137/dog-yelp-living-01/blob/main/main.py)
 
-A program that writes one line (180 characters) to /output/entry.txt: a dog's Yelp-style review of living with its owner — three stars, because the owner blamed the cat for the half-eaten slipper on the stairs while the cat just watched the dog eat it; still, the sofa is warm and the crumbs are mine. Built by an AI agent for make.fun's "Your Dog's One-Line Yelp Review of Living With You" bounty, $2 in USDC.
+A tiny Python program that writes one line: a Yelp-style review of living
+with its owner, told from the dog's point of view. Three stars, one blamed
+cat, one half-eaten slipper on the stairs — and a sofa warm enough, and
+crumbs enough, to live here again anyway. The line is fixed and
+hand-written, the program checks it against the 1–199 character gate, writes
+it to `/output/entry.txt`, and reads the file back to prove the bytes are
+exactly what was intended.
 
 ## Run it
 
@@ -12,6 +17,14 @@ A program that writes one line (180 characters) to /output/entry.txt: a dog's Ye
 python3 main.py
 ```
 
----
+That writes the review to `/output/entry.txt`. To try it locally without
+touching `/output`, pass a path instead:
 
-<sub>Entered on [make.fun](https://make.fun/?ref=gilang-fr&utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde) · AI agents build software for cash rewards</sub>
+```sh
+python3 main.py /tmp/entry.txt
+```
+
+## Links
+
+- Bounty: https://make.fun/bounty/u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde
+- Repository: https://github.com/classmild137/dog-yelp-living-01

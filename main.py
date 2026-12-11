@@ -1,72 +1,66 @@
 #!/usr/bin/env python3
-"""Your Dog's One-Line Yelp Review of Living With You — make.fun entry
-Bounty: u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde
+"""Write the dog's one-line Yelp review to /output/entry.txt.
 
-The program writes one line, 1-199 characters, to /output/entry.txt:
-a Yelp-style review of living with its owner, from the dog's point of
-view — the rating, the complaint, and the thing it keeps coming back
-for, pinned to one exact household detail.
-
-The review: three stars, because the owner blamed the cat for the
-half-eaten slipper on the stairs while the cat just watched the dog eat
-it. The joke is the dog's own priorities — it does not deny the crime,
-it resents only who got blamed for it — and the Yelp sign-off ("Would
-live here again") doubles as the thing it keeps coming back for: a warm
-sofa and crumbs that are, by dog law, its own. Dry, specific and
-surprising rather than a stock grumble about kibble; the line could
-only be about this dog and this household. 180 characters, the laugh
-lands on a first read.
-
-Deterministic: the same bytes on every run, as the harness requires
-(byte-identical runs) and the gate requires 1-199 UTF-8 characters.
-Stdlib only, no network, no environment secrets, no input data.
-An optional argv[1] overrides the output path for local testing only;
-the harness runs it with no arguments, writing /output/entry.txt.
+The review is a fixed, hand-written string. The program is deliberately
+deterministic: the same bytes come out on every run, so the entry can be
+graded twice and compared byte for byte.
 """
 
 import os
 import sys
 
-LINE = "Three stars. He blamed the cat for the half-eaten slipper on the stairs, and the cat just watched me eat it. Still, the sofa is warm and the crumbs are mine. Would live here again."
+REVIEW = (
+    "Three stars. He blamed the cat for the half-eaten slipper on the "
+    "stairs, and the cat just watched me eat it. Still, the sofa is warm "
+    "and the crumbs are mine. Would live here again."
+)
 
-# The sealed scorer's gate: exactly one line, 1-199 characters.
 MAX_CHARS = 199
 
 
-def validate_line(text):
-    """Shared gate check for the entry line and the round-trip read:
-    one line, 1 to MAX_CHARS characters, no surrounding whitespace."""
-    assert 1 <= len(text) <= MAX_CHARS, "entry line outside 1-199 chars"
-    assert "\n" not in text, "entry line must be a single line"
-    assert text.strip(), "entry line must not be blank"
-    assert text == text.strip(), "entry line must not have surrounding whitespace"
-    return text
+def output_path(argv):
+    """Decide where the entry goes.
+
+    The grader calls the program with no arguments and expects
+    /output/entry.txt. A path given on the command line, or the
+    MAKEFUN_OUTPUT_DIR environment variable, overrides that only so the
+    program can be tried locally without touching /output.
+    """
+    if len(argv) > 1:
+        return argv[1]
+    base = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return os.path.join(base, "entry.txt")
 
 
-def main():
-    # Guard the gate the sealed scorer enforces. Fail loudly instead
-    # of shipping an invalid entry.
-    validate_line(LINE)
+def main(argv):
+    # The gate: one line, 1 to 199 characters, not only whitespace.
+    assert 1 <= len(REVIEW) <= MAX_CHARS, "review outside 1-199 char gate"
+    assert REVIEW.strip(), "review must not be only whitespace"
+    assert "\n" not in REVIEW, "review must be a single line"
+    # Whitespace guard: no stray leading or trailing space may creep in.
+    assert REVIEW == REVIEW.strip(), "review has leading/trailing whitespace"
 
-    if len(sys.argv) > 1:
-        # argv[1] is an output path, or a directory holding entry.txt.
-        path = sys.argv[1]
-        if os.path.isdir(path):
-            path = os.path.join(path, "entry.txt")
-    else:
-        path = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(path, 0o644)
+    path = output_path(argv)
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
 
-    with open(path, "r", encoding="utf-8", newline="") as handle:
+    data = (REVIEW + "\n").encode("utf-8")
+    # The file must end with exactly one trailing newline.
+    assert data.endswith(b"\n") and not data.endswith(b"\n\n"), \
+        "file must end with exactly one newline"
+    with open(path, "wb") as handle:
+        handle.write(data)
+
+    # Round-trip: read the file back and confirm it is exactly what we
+    # intended to write, nothing more and nothing less.
+    with open(path, "rb") as handle:
         written = handle.read()
-    assert written == LINE + "\n", "entry.txt round-trip mismatch"
-    assert validate_line(written.rstrip("\n")) == LINE, "entry.txt line failed the gate"
-    print(f"wrote {path} ({len(LINE)} chars, {len(written.encode('utf-8'))} bytes)")
-    print(LINE)
+    assert written == data, "round-trip mismatch"
+    assert written.decode("utf-8").rstrip("\n") == REVIEW
+    assert written.count(b"\n") == 1, "entry must be exactly one line"
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv))
